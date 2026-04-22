@@ -1,0 +1,144 @@
+/* MMM-VoiceGPT.css */
+
+/* ── Container ─────────────────────────────────────────────────────── */
+.voicegpt-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  padding: 4px 0;
+  font-family: "Roboto Condensed", "Roboto", sans-serif;
+}
+
+/* ── Barra de status ────────────────────────────────────────────────── */
+.voicegpt-status {
+  width: 280px;
+  justify-content: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background 0.4s ease, border-color 0.4s ease;
+  align-self: flex-start;
+}
+
+.voicegpt-status--listening {
+  background: rgba(52, 211, 153, 0.15);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.voicegpt-status--processing {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.voicegpt-status--thinking {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(139, 92, 246, 0.50);
+}
+
+.voicegpt-status--speaking {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.50);
+}
+
+.voicegpt-status--offline {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.40);
+}
+
+.voicegpt-status__icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.voicegpt-status__label {
+  letter-spacing: 0.03em;
+}
+
+/* ── Ondas de áudio ─────────────────────────────────────────────────── */
+.voicegpt-waves {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+
+.voicegpt-waves__bar {
+  display: inline-block;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.75;
+  animation: vgpt-wave 1.0s ease-in-out infinite;
+}
+
+.voicegpt-waves__bar:nth-child(1) { height: 8px;  animation-delay: 0.0s; }
+.voicegpt-waves__bar:nth-child(2) { height: 16px; animation-delay: 0.15s; }
+.voicegpt-waves__bar:nth-child(3) { height: 12px; animation-delay: 0.30s; }
+.voicegpt-waves__bar:nth-child(4) { height: 6px;  animation-delay: 0.45s; }
+
+@keyframes vgpt-wave {
+  0%, 100% { transform: scaleY(0.5); opacity: 0.5; }
+  50%       { transform: scaleY(1.2); opacity: 1.0; }
+}
+
+/* ── Bubbles de conversa ────────────────────────────────────────────── */
+.voicegpt-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #e8e8e8;
+  animation: vgpt-fadein 0.35s ease;
+}
+
+@keyframes vgpt-fadein {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+.voicegpt-bubble--user {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom-left-radius: 4px;
+}
+
+.voicegpt-bubble--assistant {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-bottom-left-radius: 4px;
+}
+
+.voicegpt-bubble__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.voicegpt-bubble__text {
+  flex: 1;
+}
+
+/* ── Erro ───────────────────────────────────────────────────────────── */
+.voicegpt-error {
+  font-size: 13px;
+  color: #fca5a5;
+  padding: 8px 12px;
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 8px;
+  animation: vgpt-fadein 0.3s ease;
+}

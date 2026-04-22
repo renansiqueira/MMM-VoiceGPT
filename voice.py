@@ -54,14 +54,6 @@ except ImportError:
                      "pip3 install PyAudio --break-system-packages\n")
     sys.exit(1)
 
-try:
-    from gtts import gTTS
-except ImportError:
-    sys.stderr.write("[voice.py] ERRO: gTTS não instalado. "
-                     "Execute: pip3 install gTTS --break-system-packages\n")
-    sys.exit(1)
-
-
 # ─── Utilitários de I/O ───────────────────────────────────────────────────────
 def send(msg_type: str, data=None):
     """Envia mensagem JSON para o Node via stdout."""

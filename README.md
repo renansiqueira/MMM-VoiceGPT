@@ -32,6 +32,7 @@ MagicMirror — exibe status em tempo real
 
 | Plataforma | Suporte |
 |---|---|
+| Raspberry Pi OS Buster (10) | ✅ (via repositórios de arquivo) |
 | Raspberry Pi OS Bullseye (11) | ✅ |
 | Raspberry Pi OS Bookworm (12) | ✅ |
 | Windows 10/11 | ✅ |
@@ -47,20 +48,54 @@ MagicMirror — exibe status em tempo real
 
 ## Instalação — Raspberry Pi
 
-### 1 — Dependências do sistema
+### 1 — Clonar o módulo
 
 ```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y portaudio19-dev mpg123 alsa-utils
+cd ~/MagicMirror/modules
+git clone https://github.com/renansiqueira/MMM-VoiceGPT.git
+cd MMM-VoiceGPT
 ```
 
-Verifique os dispositivos de áudio:
+### 2 — Dependências do sistema
+
+```bash
+sudo apt install -y portaudio19-dev mpg123 alsa-utils python3-venv
+```
+
+> **Raspberry Pi OS Buster:** se o `apt` falhar com erro 404, corrija os repositórios primeiro:
+> ```bash
+> echo "deb http://archive.debian.org/debian buster main contrib non-free
+> deb http://archive.debian.org/debian-security buster/updates main" | sudo tee /etc/apt/sources.list
+> sudo apt-get update -o Acquire::Check-Valid-Until=false
+> sudo apt install -y --allow-unauthenticated portaudio19-dev mpg123 python3-venv
+> ```
+
+### 3 — Instalar dependências Python
+
+Use o script de instalação automático:
+
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+O script cria um virtualenv em `.venv` e instala todas as dependências. Ao final exibe o `pythonPath` correto para usar no `config.js`.
+
+Ou manualmente:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install SpeechRecognition PyAudio requests
+deactivate
+```
+
+### 4 — Configurar áudio (se necessário)
+
+Verifique os dispositivos:
 ```bash
 arecord -l   # lista microfones
 aplay -l     # lista alto-falantes
 ```
-
-### 2 — Configurar áudio (se necessário)
 
 Se o microfone não for o dispositivo padrão, edite `~/.asoundrc`:
 
@@ -81,14 +116,7 @@ Teste:
 arecord -d 3 -f cd /tmp/test.wav && aplay /tmp/test.wav
 ```
 
-### 3 — Instalar dependências Python
-
-```bash
-cd ~/MagicMirror/modules/MMM-VoiceGPT
-pip3 install -r requirements.txt --break-system-packages
-```
-
-### 4 — Iniciar o MagicMirror
+### 5 — Iniciar o MagicMirror
 
 ```bash
 cd ~/MagicMirror
@@ -134,22 +162,22 @@ Adicione dentro do array `modules` no `config.js` do MagicMirror:
   module: "MMM-VoiceGPT",
   position: "top_right",
   config: {
-    apiKey: "sk-...",
-    language: "pt-BR",
-    model: "gpt-4.1-mini",
+    apiKey: "sk-...",                 // Sua OpenAI API Key
+    language: "pt-BR",               // Idioma do STT e TTS
+    model: "gpt-4.1-mini",           // Modelo OpenAI
     systemPrompt: "Você é um assistente pessoal inteligente e conciso. Responda em no máximo 3 frases.",
     maxTokens: 400,
-    historySize: 4,
-    ttsVoice: "nova",
-    ttsSpeed: 1.25,
+    historySize: 4,                  // Pares de mensagens no histórico
+    ttsVoice: "nova",                // alloy | ash | coral | echo | fable | onyx | nova | sage | shimmer
+    ttsSpeed: 1.0,                   // 0.25 até 4.0
     wakeWordEnabled: true,
-    wakeWord: "GPT",
+    wakeWord: "GPT",                 // Palavra para ativar o assistente
     welcomeEnabled: true,
     welcomeMessage: "Olá! Estou pronto para te ajudar.",
-    showTranscript: false,
-    showResponse: false,
-    fadeTimeout: 30000,
-    pythonPath: "python3",           // Windows: "python" | Pi: "python3"
+    showTranscript: false,           // Exibir o que o usuário disse
+    showResponse: false,             // Exibir resposta em texto
+    fadeTimeout: 30000,              // ms para limpar UI (0 = desativado)
+    pythonPath: "python3",           // Windows: "python" | Pi com venv: "/home/pi/MagicMirror/modules/MMM-VoiceGPT/.venv/bin/python3"
   }
 },
 ```
@@ -175,7 +203,6 @@ Adicione dentro do array `modules` no `config.js` do MagicMirror:
 | `showTranscript` | bool | `true` | Exibe fala do usuário |
 | `showResponse` | bool | `true` | Exibe resposta em texto |
 | `fadeTimeout` | number | `30000` | ms para limpar UI |
-| `autoStart` | bool | `true` | Inicia automaticamente |
 | `pythonPath` | string | `"python3"` | Caminho do executável Python |
 
 ---
@@ -218,7 +245,14 @@ Instale o Microsoft C++ Build Tools:
 ### PyAudio não instala (Pi)
 ```bash
 sudo apt install portaudio19-dev python3-dev
-pip3 install PyAudio --break-system-packages
+source ~/MagicMirror/modules/MMM-VoiceGPT/.venv/bin/activate
+pip install --force-reinstall PyAudio
+deactivate
+```
+
+Teste se carregou corretamente:
+```bash
+~/MagicMirror/modules/MMM-VoiceGPT/.venv/bin/python3 -c "import pyaudio; print('PyAudio OK')"
 ```
 
 ### Microfone não detectado (Pi)
@@ -259,7 +293,8 @@ MMM-VoiceGPT/
 ├── node_helper.js      Backend Node — OpenAI API + processo Python
 ├── voice.py            Python — STT, wake word, TTS, comunicação
 ├── requirements.txt    Dependências Python
-├── config_example.js   Exemplo de configuração completo
+├── install.sh          Script de instalação automático (Pi)
+├── .gitignore
 └── README.md           Este arquivo
 ```
 
